@@ -1,0 +1,227 @@
+## Types
+
+Throughout the reference, the following types are represented:
+
+```ts
+// T represents the validation schema
+T extends AnyZodObject
+
+// S refers to the underlying type of the schema, the actual data structure.
+S = z.infer<T>
+```
+
+```ts
+export type ValidationErrors<T extends AnyZodObject> = Partial<
+  Record<keyof z.infer<T>, string[] | undefined>
+>;
+```
+
+```ts
+export type Validation<T extends AnyZodObject> = {
+  valid: boolean;
+  errors: ValidationErrors<T>;
+  data: z.infer<T>;
+  empty: boolean;
+  message: string | null;
+};
+```
+
+## Server
+
+```ts
+import {
+  superValidate,
+  setError,
+  noErrors,
+  actionResult
+} from 'sveltekit-superforms/server';
+```
+
+### **superValidate(data, schema, options?)**
+
+```ts
+superValidate(
+  data:
+    | RequestEvent
+    | Request
+    | FormData
+    | Partial<S>
+    | null
+    | undefined,
+  schema: T,
+  options?: {
+    implicitDefaults = true; // See further down for default entity values
+    noErrors = false; // See noErrors() reference
+  }
+): Promise<Validation<T>>
+```
+
+If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a validation result with a default entity for the schema is returned, in this shape:
+
+```js
+{
+  valid: false;
+  errors: {};
+  data: S; // See further down for default entity values.
+  empty: true;
+  message: null;
+}
+```
+
+### **setError(form, field, error)**
+
+```ts
+setError(
+  form: Validation<T>,
+  field: keyof S,
+  error: string | string[] | null
+) : ActionFailure<{form: Validation<T>}>
+```
+
+If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning.
+
+### **noErrors(form)**
+
+If you want to return a form with no validation errors. Only the `errors` property will be modified, so `valid` still indicates the validation status. Useful for load functions where the entity is invalid, but as an initial state no errors should be displayed on the form.
+
+```ts
+noErrors(form: Validation<T>) : Validation<T>
+```
+
+### **actionResult(type, data?, status?)**
+
+When not using form actions, this constructs an action result in a `Response` object, so you can return `Validation<T>` from your API/endpoints, for example in a login request:
+
+**src/routes/login/+server.ts**
+
+```ts
+import { actionResult, superValidate } from '$lib/server';
+import { z } from 'zod';
+import type { RequestHandler } from './$types';
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(5)
+});
+
+export const POST = (async (event) => {
+  const form = await superValidate(event, loginSchema);
+  if (!form.valid) return actionResult('failure', { form });
+
+  // Verify login here //
+
+  return actionResult('success', { form });
+}) satisfies RequestHandler;
+```
+
+## Client
+
+```ts
+import { superForm } from 'sveltekit-superforms/client';
+```
+
+### **superForm(form?, options?)**
+
+```ts
+superForm(
+  form?: FormOptions<T> | Validation<T> | null | undefined,
+  options?: FormOptions<T>
+) : EnhancedForm<T>
+```
+
+```ts
+type FormOptions<T extends AnyZodObject> = {
+  applyAction?: boolean;
+  autoFocusOnError?: boolean | 'detect';
+  clearOnSubmit?: 'errors' | 'message' | 'errors-and-message' | 'none';
+  dataType?: 'form' | 'formdata' | 'json';
+  defaultValidator?: 'clear' | 'keep';
+  delayMs?: number;
+  errorSelector?: string;
+  invalidateAll?: boolean;
+  multipleSubmits?: 'prevent' | 'allow' | 'abort';
+  resetForm?: boolean;
+  scrollToError?: 'auto' | 'smooth' | 'off';
+  stickyNavbar?: string;
+  taintedMessage?: string | null | false;
+  timeoutMs?: number;
+  validators?: Validators<T>;
+
+  onSubmit?: (...params: Parameters<SubmitFunction>) => unknown | void;
+
+  async onResult?: (event: {
+    result: ActionResult;
+    update: async (
+      result: ActionResult<'success' | 'failure'>,
+      untaint?: boolean
+    );
+    formEl: HTMLFormElement;
+    cancel: () => void;
+  })
+
+  async onUpdate?: (event: {
+    form: Validation<T>;
+    cancel: () => void;
+  })
+
+  async onUpdated?: (event: {
+    form: Validation<T>;
+  })
+
+  async onError?:
+    | async (
+        result: ActionResult<'error'>,
+        message: Writable<string | null>
+      )
+    | 'set-message'
+    | 'apply'
+    | string;
+
+  flashMessage?: {
+    module: (import * as module from 'sveltekit-flash-message/client'),
+    onError?: (errorResult: ActionResult<'error'>) => App.PageData['flash']
+  };
+};
+```
+
+```ts
+type EnhancedForm<T extends AnyZodObject> = {
+  form: Writable<Validation<T>['data']>;
+  errors: Writable<Validation<T>['errors']>;
+  message: Writable<string | null>;
+
+  success: Readable<boolean>;
+  empty: Readable<boolean>;
+
+  submitting: Readable<boolean>;
+  delayed: Readable<boolean>;
+  timeout: Readable<boolean>;
+
+  firstError: Readable<{ key: string; value: string } | null>;
+  allErrors: Readable<{ key: string; value: string }[]>;
+
+  enhance: (el: HTMLFormElement) => ReturnType<typeof formEnhance>;
+  reset: () => void;
+
+  async update: (
+    result: ActionResult<'success' | 'failure'>,
+    untaint?: boolean
+  )
+};
+```
+
+## Components
+
+```ts
+import SuperDebug from 'sveltekit-superforms/client/SuperDebug.svelte';
+```
+
+```svelte
+<SuperDebug
+  data={any}
+  display?={true}
+  status?={true}
+  stringTruncate?={120}
+  ref?={HTMLPreElement}
+/>
+```
