@@ -1,4 +1,4 @@
-## Types
+# Types
 
 Throughout the reference, the following types are represented:
 
@@ -26,7 +26,7 @@ export type Validation<T extends AnyZodObject> = {
 };
 ```
 
-## Server
+# Server
 
 ```ts
 import {
@@ -37,7 +37,7 @@ import {
 } from 'sveltekit-superforms/server';
 ```
 
-### **superValidate(data, schema, options?)**
+## **superValidate(data, schema, options?)**
 
 ```ts
 superValidate(
@@ -68,7 +68,7 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
 }
 ```
 
-### **setError(form, field, error)**
+## **setError(form, field, error)**
 
 ```ts
 setError(
@@ -80,7 +80,7 @@ setError(
 
 If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning.
 
-### **noErrors(form)**
+## **noErrors(form)**
 
 If you want to return a form with no validation errors. Only the `errors` property will be modified, so `valid` still indicates the validation status. Useful for load functions where the entity is invalid, but as an initial state no errors should be displayed on the form.
 
@@ -88,7 +88,7 @@ If you want to return a form with no validation errors. Only the `errors` proper
 noErrors(form: Validation<T>) : Validation<T>
 ```
 
-### **actionResult(type, data?, status?)**
+## **actionResult(type, data?, status?)**
 
 When not using form actions, this constructs an action result in a `Response` object, so you can return `Validation<T>` from your API/endpoints, for example in a login request:
 
@@ -114,13 +114,13 @@ export const POST = (async (event) => {
 }) satisfies RequestHandler;
 ```
 
-## Client
+# Client
 
 ```ts
 import { superForm } from 'sveltekit-superforms/client';
 ```
 
-### **superForm(form?, options?)**
+## **superForm(form?, options?)**
 
 ```ts
 superForm(
