@@ -12,10 +12,11 @@ When you start to configure the library to suit your stack, it's recommended to 
 
 ```ts
 import { superForm } from 'sveltekit-superforms/client';
+import type { AnyZodObject } from 'zod';
 
-export function yourSuperForm(
-  ...params: Parameters<typeof superForm>
-): ReturnType<typeof superForm> {
+export function yourSuperForm<T extends AnyZodObject>(
+  ...params: Parameters<typeof superForm<T>>
+) {
   return superForm(params[0], {
     // Your defaults here
     errorSelector: '.has-error',
