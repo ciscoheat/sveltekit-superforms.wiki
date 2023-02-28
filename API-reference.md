@@ -245,6 +245,32 @@ Creates a proxy store for a boolean form field. Changes in either the proxy stor
 
 Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to format the string value differently, based on the input type for example.
 
+### Proxy example
+
+Given the following schema:
+
+```ts
+const schema = z.object({
+  date: z.date()
+})
+```
+
+A proxy can be used like this:
+
+```svelte
+<script lang="ts">
+  import { superForm, dateProxy } from 'sveltekit-superforms/client'
+  import type { PageData } from './$types';
+
+  export let data: PageData;
+
+  const form = superForm(data.form)
+  const date = dateProxy(form, 'date', { format: 'date-local' ))
+</script>
+
+<input name="date" type="date" bind:value={$date} />
+```
+
 # Components
 
 ```ts
