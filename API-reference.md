@@ -277,6 +277,10 @@ A proxy can be used like this:
 import SuperDebug from 'sveltekit-superforms/client/SuperDebug.svelte';
 ```
 
+## SuperDebug
+
+`SuperDebug` gives you a colorized and formatted JSON output for any data structure, but usually `$form`.
+
 ```svelte
 <SuperDebug
   data={any}
