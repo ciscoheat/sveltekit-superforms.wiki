@@ -26,6 +26,7 @@ export type InputConstraints = Partial<{
   minlength: number;
   maxlength: number;
 }>
+```
 
 ```ts
 export type Validation<T> = {
