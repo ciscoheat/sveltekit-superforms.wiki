@@ -3,7 +3,7 @@
 Throughout the reference, the following types are represented:
 
 ```ts
-// T represents the validation schema
+// T represents the validation schema z.object({ ... })
 T extends AnyZodObject
 
 // S refers to the underlying type of the schema, the actual data structure.
@@ -87,11 +87,12 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
 setError(
   form: Validation<T>,
   field: keyof S,
-  error: string | string[] | null
+  error: string | string[] | null,
+  options: { overwrite = false }
 ) : ActionFailure<{form: Validation<T>}>
 ```
 
-If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning.
+If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` options to remove all previously set errors for the field.
 
 ## **noErrors(form)**
 
@@ -211,6 +212,7 @@ type EnhancedForm<T extends AnyZodObject> = {
 
   success: Readable<boolean>;
   empty: Readable<boolean>;
+  valid: Readable<boolean>
 
   submitting: Readable<boolean>;
   delayed: Readable<boolean>;
