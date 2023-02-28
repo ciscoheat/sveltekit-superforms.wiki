@@ -17,21 +17,24 @@ export type ValidationErrors<T> = Partial<
 ```
 
 ```ts
+export type InputConstraints = Partial<{
+  pattern: string;
+  min: number | string;
+  max: number | string;
+  required: boolean;
+  step: number;
+  minlength: number;
+  maxlength: number;
+}>
+
+```ts
 export type Validation<T> = {
   valid: boolean;
   errors: ValidationErrors<T>;
   data: S;
   empty: boolean;
   message: string | null;
-  constraints: Record<keyof S, Partial<{
-    pattern: string;
-    min: number | string;
-    max: number | string;
-    required: boolean;
-    step: number;
-    minlength: number;
-    maxlength: number;
-  }>>
+  constraints: Record<keyof S, InputConstraints>
 };
 ```
 
