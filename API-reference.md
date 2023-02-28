@@ -229,19 +229,19 @@ type EnhancedForm<T extends AnyZodObject> = {
 };
 ```
 
-## intProxy(form, fieldName) : Writable<string>
+## intProxy(form, fieldName)
 
 Creates a proxy store for an integer form field. Changes in either the proxy store or the form field will reflect in the other.
 
-## numberProxy(form, fieldName) : Writable<string>
+## numberProxy(form, fieldName)
 
 Creates a proxy store for a numeric form field. Changes in either the proxy store or the form field will reflect in the other.
 
-## booleanProxy(form, fieldName, { trueStringValue = 'true' }) : Writable<string>
+## booleanProxy(form, fieldName, { trueStringValue = 'true' })
 
 Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to change what string value represents `true`.
 
-## dateProxy(form, fieldName, { format: 'date-local' | 'datetime-local' | 'time-local' | 'iso' = 'iso' ) : Writable<string>
+## dateProxy(form, fieldName, { format: 'date-local' | 'datetime-local' | 'time-local' | 'iso' = 'iso' )
 
 Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to format the string value differently, based on the input type for example.
 
