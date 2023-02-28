@@ -130,7 +130,13 @@ export const POST = (async (event) => {
 # Client
 
 ```ts
-import { superForm } from 'sveltekit-superforms/client';
+import {
+  superForm,
+  intProxy,
+  numberProxy,
+  booleanProxy,
+  dateProxy
+} from 'sveltekit-superforms/client';
 ```
 
 ## **superForm(form?, options?)**
@@ -223,7 +229,23 @@ type EnhancedForm<T extends AnyZodObject> = {
 };
 ```
 
-## Components
+## intProxy(form, fieldName) : Writable<string>
+
+Creates a proxy store for an integer form field. Changes in either the proxy store or the form field will reflect in the other.
+
+## numberProxy(form, fieldName) : Writable<string>
+
+Creates a proxy store for a numeric form field. Changes in either the proxy store or the form field will reflect in the other.
+
+## booleanProxy(form, fieldName, { trueStringValue = 'true' }) : Writable<string>
+
+Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to change what string value represents `true`.
+
+## dateProxy(form, fieldName, { format: 'date-local' | 'datetime-local' | 'time-local' | 'iso' = 'iso' ) : Writable<string>
+
+Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to format the string value differently, based on the input type for example.
+
+# Components
 
 ```ts
 import SuperDebug from 'sveltekit-superforms/client/SuperDebug.svelte';
