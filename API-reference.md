@@ -11,18 +11,27 @@ S = z.infer<T>
 ```
 
 ```ts
-export type ValidationErrors<T extends AnyZodObject> = Partial<
-  Record<keyof z.infer<T>, string[] | undefined>
+export type ValidationErrors<T> = Partial<
+  Record<keyof S, string[] | undefined>
 >;
 ```
 
 ```ts
-export type Validation<T extends AnyZodObject> = {
+export type Validation<T> = {
   valid: boolean;
   errors: ValidationErrors<T>;
-  data: z.infer<T>;
+  data: S;
   empty: boolean;
   message: string | null;
+  constraints: Record<keyof S, Partial<{
+    pattern: string;
+    min: number | string;
+    max: number | string;
+    required: boolean;
+    step: number;
+    minlength: number;
+    maxlength: number;
+  }>>
 };
 ```
 
