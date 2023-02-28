@@ -81,7 +81,7 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
 }
 ```
 
-## **setError(form, field, error)**
+## **setError(form, field, error, options?)**
 
 ```ts
 setError(
