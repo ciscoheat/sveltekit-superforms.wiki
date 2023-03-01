@@ -11,12 +11,7 @@ S = z.infer<T>
 ```
 
 ```ts
-export type ValidationErrors<T> = Partial<
-  Record<keyof S, string[] | undefined>
->;
-```
-
-```ts
+// HTML input constraints returned from superValidate
 export type InputConstraints = Partial<{
   pattern: string;
   min: number | string;
@@ -29,10 +24,13 @@ export type InputConstraints = Partial<{
 ```
 
 ```ts
+// The return value from superValidate
 export type Validation<T> = {
   valid: boolean;
-  errors: ValidationErrors<T>;
   data: S;
+  errors: Partial<
+    Record<keyof S, string[] | undefined>
+  >;
   empty: boolean;
   message: string | null;
   constraints: Record<keyof S, InputConstraints>
@@ -63,8 +61,13 @@ superValidate(
     | undefined,
   schema: T,
   options?: {
-    implicitDefaults = true; // See further down for default entity values
-    noErrors = false; // See noErrors() reference
+    // See noErrors() reference
+    noErrors = false; 
+    // See wiki entry for default entity values
+    implicitDefaults = true; 
+    // Checks if Partial entities contains all required values 
+    // (never checked if FormData exists)
+    checkMissingEntityFields = true; 
   }
 ): Promise<Validation<T>>
 ```
@@ -78,6 +81,7 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
   data: S; // See further down for default entity values.
   empty: true;
   message: null;
+  constraints: Record<keyof S, InputConstraints>
 }
 ```
 
@@ -92,7 +96,7 @@ setError(
 ) : ActionFailure<{form: Validation<T>}>
 ```
 
-If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` options to remove all previously set errors for the field.
+If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` option to remove all previously set errors for the field.
 
 ## **noErrors(form)**
 
@@ -144,7 +148,7 @@ import {
 
 ```ts
 superForm(
-  form?: FormOptions<T> | Validation<T> | null | undefined,
+  form: Validation<T> | null | undefined,
   options?: FormOptions<T>
 ) : EnhancedForm<T>
 ```
@@ -208,24 +212,26 @@ type FormOptions<T extends AnyZodObject> = {
 type EnhancedForm<T extends AnyZodObject> = {
   form: Writable<Validation<T>['data']>;
   errors: Writable<Validation<T>['errors']>;
+  constraints: Writable<Validation<T>['constraints']>;
   message: Writable<string | null>;
 
-  success: Readable<boolean>;
-  empty: Readable<boolean>;
   valid: Readable<boolean>
-
+  empty: Readable<boolean>;
   submitting: Readable<boolean>;
   delayed: Readable<boolean>;
   timeout: Readable<boolean>;
 
+  fields: Readable<FormField<T>[]>;
   firstError: Readable<{ key: string; value: string } | null>;
   allErrors: Readable<{ key: string; value: string }[]>;
+
+  tainted: Readable<boolean>;
 
   enhance: (el: HTMLFormElement) => ReturnType<typeof formEnhance>;
   reset: () => void;
 
   async update: (
-    result: ActionResult<'success' | 'failure'>,
+    result: ActionResult<'success' | 'failure' | 'redirect'>,
     untaint?: boolean
   )
 };
