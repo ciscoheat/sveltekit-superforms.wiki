@@ -8,6 +8,19 @@ Fortunately sveltekit-superforms has a simple solution for this, by setting `opt
 
 See [this wiki entry](https://github.com/ciscoheat/sveltekit-superforms/wiki/Default-entity-values) for a list of default values, used when data for a schema field is missing.
 
+## The default values aren't what I want, can I override them?
+
+Yes, you can set a `default` schema value to anything you'd like it to be. For example with the classic "agree to terms" checkbox:
+
+```ts
+const schema = z.object({
+  age: z.number().positive().default(NaN),
+  agree: z.literal(true).default(false as true)
+})
+```
+
+This looks strange, but will ensure that an age must be selected and the agree checkbox is unchecked as default, and will only accept true as a value. Just note that you will bypass the type system with this, so the default value will not correspond to the data type, but this will usually not be a problem since `form.valid` will be `false` if the default values are posted as-is, and that should be the main determinant whether the data is trustworthy.
+
 ## I want to reuse common options, how to do that easily?
 
 When you start to configure the library to suit your stack, it's recommended to create an object with default options that you will refer to instead:
