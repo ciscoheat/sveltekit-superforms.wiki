@@ -18,8 +18,13 @@ Some Zod types like `ZodEnum` and `ZodUnion` can't use the above default values,
 
 ```ts
 const schema = z.object({
-  fish: z.enum(['Salmon', 'Tuna', 'Trout']).default('Salmon') // or nullable/optional/nullish
+  fish: z.enum(['Salmon', 'Tuna', 'Trout']).default('Salmon')
+});
+
+// If it's nullable/optional/nullish, no need for a default (but can still be set).
+const schema = z.object({
+  fish: z.enum(['Salmon', 'Tuna', 'Trout']).nullable()
 });
 ```
 
-Let me know if you find something that could or should be supported regarding this.
+Also, see [this FAQ question](https://github.com/ciscoheat/sveltekit-superforms/wiki/FAQ#the-default-values-arent-what-i-want-can-i-override-them) if you need to set a value to something not included in the type.
