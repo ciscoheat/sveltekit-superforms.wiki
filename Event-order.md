@@ -1,7 +1,5 @@
 When the documentation site is finished, this will be explained in detail. A brief explanation for now:
 
-## Event order
-
 | Order | Event       | Form status            | Condition |
 | ------ | ----------- |  -------------------- | ---------- |
 | 1        | onSubmit | Idle                         | always triggered |
