@@ -1,1 +1,1 @@
-![Superforms event flowchart](https://ciscoheat.github.io/cdn/img/superforms-event-flowchart.png)
+![Superforms event flowchart](https://ciscoheat.github.io/cdn/img/superforms-event-flowchart.png?v2)
