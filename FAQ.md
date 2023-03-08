@@ -6,7 +6,7 @@ When applyAction is false, you need to handle page updates yourself for that for
 
 You can of course set `applyAction = false` on all forms, but usually there is a "main" form on the page, which should update `$page`. But if you have several equally important forms on the page, you may instead use the `onResult` event to set page status in combination with [applyAction](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-applyaction), as described in the SvelteKit docs. But beware about error page rendering then. An `error` result will render the nearest `+error` boundary, clearing out the page and form data.
 
-Note that `options.invalidateAll` is `true` as default, so if you want to make a form completely self-contained, neither touching `$page` nor running any `load` functions on `success` set it to `false` as well.
+Note that `options.invalidateAll` is `true` as default, so if you want to make a form completely self-contained, neither touching `$page` nor running any `load` functions on `success`, set it to `false` as well.
 
 ## What are the default entity values?
 
