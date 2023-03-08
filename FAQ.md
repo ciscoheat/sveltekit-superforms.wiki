@@ -1,8 +1,12 @@
 ## Are multiple forms on the same page supported?
 
-There is only one `Page` and `ActionData` on a page, so multiple forms on the same page can cause trouble since it's hard to know which form updated `page`. An example is if you have a login form in the navigation that will be present on every page. 
+Multiple forms are possible by setting `options.applyAction = false` to all but one, and the forms won't interfere with each other, which can happen as they both both update `$page.status` and `$page.form`.
 
-Fortunately sveltekit-superforms has a simple solution for this, by setting `options.applyAction` to `false`, which will prevent it from updating `Page` and `ActionData`. If you want to make it completely self-contained, set `options.invalidateAll` to `false` as well.
+When applyAction is false, you need to handle page updates yourself for that form (invalidateAll, applyAction, etc), as described in SvelteKit's [use:enhance docs](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-use-enhance).
+
+You can of course set `applyAction = false` on all forms, but usually there is a "main" form on the page, which should update `$page`. But if you have several equally important forms on the page, you may instead use the onResult event to set page status in combination with [applyAction](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-applyaction), as described in the SvelteKit docs. But beware about error page rendering then. An `error` result will render the nearest `+error` boundary, clearing out the page and form data.
+
+Note that `options.invalidateAll` is `true` as default, so if you want to make a form completely self-contained, neither touching `$page` nor running any `load` functions on `success` set it to `false` as well.
 
 ## What are the default entity values?
 
