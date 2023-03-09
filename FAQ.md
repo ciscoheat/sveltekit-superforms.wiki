@@ -20,7 +20,7 @@ On the client, if you don't send any data to the form initially, you can set the
 ```ts
 const { form, errors } = superForm('login-form', schema);
 
-// If data is used, the id is already sent.
+// If data is used, the id is sent along with it.
 const { form, errors } = superForm(data.loginForm, schema);
 ```
 
