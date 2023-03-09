@@ -112,7 +112,17 @@ noErrors(form: Validation<T>) : Validation<T>
 
 ## **actionResult(type, data?, status?)**
 
-When not using form actions, this constructs an action result in a `Response` object, so you can return `Validation<T>` from your API/endpoints, for example in a login request:
+When not using form actions, this constructs an action result in a `Response` object, so you can return `Validation<T>` from your API/endpoints.
+
+```ts
+// Every call can take a http status as a third parameter.
+actionResult('success', { form })
+actionResult('failure', { form })
+actionResult('redirect', '/')
+actionResult('error', 'Error message')
+```
+
+Example for a login request:
 
 **src/routes/login/+server.ts**
 
