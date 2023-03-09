@@ -5,8 +5,8 @@ Multiple forms on the same page are possible by setting `options.id` for each fo
 ```ts
 export const actions = {
   default: async (event) => {
-    const form = await superValidate(event, schema, { id: 'login-form' });
-    return { form }
+    const loginForm = await superValidate(event, schema, { id: 'login-form' });
+    return { loginForm }
   }
 } satisfies Actions;
 ```
@@ -20,8 +20,8 @@ On the client, if you don't send any data to the form initially, you can set the
 ```ts
 const { form, errors } = superForm('login-form', schema);
 
-// If data is sent, use the id option:
-const { form, errors } = superForm(data.loginForm, schema, { id: 'login-form' });
+// If data is used, the id is already sent.
+const { form, errors } = superForm(data.loginForm, schema);
 ```
 
 ## What are the default entity values?
