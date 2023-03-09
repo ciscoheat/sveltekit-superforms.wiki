@@ -66,10 +66,13 @@ superValidate(
     // See noErrors() reference
     noErrors = false; 
     // See wiki entry for default entity values
-    implicitDefaults = true; 
-    // Checks if Partial entities contains all required values 
-    // (not checked for FormData)
-    checkMissingEntityFields = true; 
+    implicitDefaults = true;
+    // Add metadata to the validation entity:
+    includeMeta = false;
+    // Checks if partial entities contains all required values (not checked for FormData)
+    checkMissingEntityFields = true;
+    // Form id, for multiple forms support:
+    id?: string
   }
 ): Promise<Validation<T>>
 ```
@@ -96,11 +99,11 @@ setError(
   form: Validation<T>,
   field: keyof S,
   error: string | string[] | null,
-  options?: { overwrite = false }
+  options?: { overwrite = false, status = 400 }
 ) : ActionFailure<{form: Validation<T>}>
 ```
 
-If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` option to remove all previously set errors for the field.
+If you want to set an error on the form outside validation, use `setError`. It returns a `fail(400, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` option to remove all previously set errors for the field, and `status` to set a different status than the default `400`.
 
 ## **noErrors(form)**
 
