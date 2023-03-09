@@ -33,11 +33,13 @@ export type Validation<T> = {
   >;
   empty: boolean;
   message: string | null;
-  constraints: Record<keyof S, InputConstraints>
+  constraints: Partial<
+    Record<keyof S, InputConstraints>
+  >
 };
 ```
 
-# Server
+# Server API
 
 ```ts
 import {
@@ -66,7 +68,7 @@ superValidate(
     // See wiki entry for default entity values
     implicitDefaults = true; 
     // Checks if Partial entities contains all required values 
-    // (never checked if FormData exists)
+    // (not checked for FormData)
     checkMissingEntityFields = true; 
   }
 ): Promise<Validation<T>>
@@ -81,7 +83,9 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
   data: S; // See further down for default entity values.
   empty: true;
   message: null;
-  constraints: Record<keyof S, InputConstraints>
+  constraints: Partial<
+    Record<keyof S, InputConstraints>
+  >
 }
 ```
 
@@ -92,7 +96,7 @@ setError(
   form: Validation<T>,
   field: keyof S,
   error: string | string[] | null,
-  options: { overwrite = false }
+  options?: { overwrite = false }
 ) : ActionFailure<{form: Validation<T>}>
 ```
 
@@ -100,7 +104,7 @@ If you want to set an error on the form outside validation, use `setError`. It r
 
 ## **noErrors(form)**
 
-If you want to return a form with no validation errors. Only the `errors` property will be modified, so `valid` still indicates the validation status. Useful for load functions where the entity is invalid, but as an initial state no errors should be displayed on the form.
+If you want to return a form with no validation errors. Only the `errors` property will be modified, so `valid` still indicates the validation status. Can be useful for load functions where the entity is invalid, but as an initial state no errors should be displayed on the form.
 
 ```ts
 noErrors(form: Validation<T>) : Validation<T>
@@ -132,7 +136,7 @@ export const POST = (async (event) => {
 }) satisfies RequestHandler;
 ```
 
-# Client
+# Client API
 
 ```ts
 import {
@@ -144,7 +148,7 @@ import {
 } from 'sveltekit-superforms/client';
 ```
 
-## **superForm(form?, options?)**
+## **superForm(form, options?)**
 
 ```ts
 superForm(
