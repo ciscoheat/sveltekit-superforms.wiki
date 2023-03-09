@@ -1,12 +1,28 @@
 ## Are multiple forms on the same page supported?
 
-Multiple forms are possible by setting `options.applyAction = false` to all but one, and the forms won't interfere with each other, which can happen as they both both update `$page.status` and `$page.form`.
+**[v0.6.0]:** Multiple forms on the same page are possible by setting `options.id` for each form, preventing them from interfering with with each other, which can happen as they both both update the same `$page.status` and `$page.form`.
 
-When applyAction is false, you need to handle page updates yourself for that form (invalidateAll, applyAction, etc), as described in SvelteKit's [use:enhance docs](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-use-enhance).
+```ts
+export const actions = {
+  default: async (event) => {
+    const form = await superValidate(event, schema, { id: 'login-form' });
+    return { form }
+  }
+} satisfies Actions;
+```
 
-You can of course set `applyAction = false` on all forms, but usually there is a "main" form on the page, which should update `$page`. But if you have several equally important forms on the page, you may instead use the `onResult` event to set page status in combination with [applyAction](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-applyaction), as described in the SvelteKit docs. But beware about error page rendering then. An `error` result will render the nearest `+error` boundary, clearing out the page and form data.
+Please note that as default, this is a **server-to-client** communication, so posting to a form action or endpoint won't make the server automatically aware that a specific form was sent! In the example above, the update will be applied to `login-form` on the client, no matter who posted to it. 
 
-Note that `options.invalidateAll` is `true` as default, so if you want to make a form completely self-contained, neither touching `$page` nor running any `load` functions on `success`, set it to `false` as well.
+If you want to communicate back which form was sent, you need to do that outside `superValidate`. It could be as simple as different form actions, or in a more dynamic fashion, using a hidden form field or a GET variable, for example, to set the `id` when calling `superValidate`.
+
+On the client, if you don't send any data to the form initially, you can set the `id` directly in the first argument to `superForm`:
+
+```ts
+const { form, errors } = superForm('login-form', schema);
+
+// If data is sent, use the id option:
+const { form, errors } = superForm(data.loginForm, schema, { id: 'login-form' });
+```
 
 ## What are the default entity values?
 
@@ -74,3 +90,9 @@ Making message a generic type will complicate the API and its types, and won't w
 1. If you just want it to work with the `message` property, combine it with `$page.status` to determine whether there's an error or not.
 2. Use [sveltekit-flash-message](https://github.com/ciscoheat/sveltekit-flash-message#readme) for a complete solution that works with redirects. It can be directly integrated into superforms, [documented here](https://github.com/ciscoheat/sveltekit-superforms#sveltekit-flash-message-support).
 3. Add an optional `message` field to the schema, then set its value before returning from the form action.
+
+## What does `options.applyAction` do?
+
+When applyAction is false, you need to handle page updates yourself for that form, as described in SvelteKit's [use:enhance docs](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-use-enhance).
+
+Note that `options.invalidateAll` is `true` as default, so if you want to make a form completely self-contained, neither touching `$page` nor running any `load` functions on `success`, set it to `false` as well.
