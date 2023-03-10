@@ -22,6 +22,9 @@ const { form, errors } = superForm('login-form', schema);
 
 // If data is used, the id is sent along with it.
 const { form, errors } = superForm(data.loginForm, schema);
+
+// In advanced cases, you can set the id as an option.
+const { form, errors } = superForm(data.anotherForm, schema, { id: 'special-id' });
 ```
 
 ## What are the default entity values?
