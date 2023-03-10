@@ -115,7 +115,7 @@ noErrors(form: Validation<T>) : Validation<T>
 
 ## **actionResult(type, data?, status?)**
 
-When not using form actions, this constructs an action result in a `Response` object, so you can return `Validation<T>` from your API/endpoints.
+When using [endpoints](https://kit.svelte.dev/docs/routing#server) instead of form actions, you must return an `ActionResult`, `throw redirect(...)` won't work directly since `superForms` expects an `ActionResult`. This method helps you construct one in a `Response` object, so you can return a validation object from your API/endpoints.
 
 ```ts
 // Every call can take a http status as a third parameter.
