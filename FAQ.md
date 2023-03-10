@@ -88,7 +88,7 @@ export const actions = {
 
 ## The `message` string property is a bit limiting, can I use an object instead?
 
-**Update:** In version 0.6.0+, this will be possible!
+**Update: In version 0.6.0+, this will be possible!**
 
 Making message a generic type will complicate the API and its types, and won't work with redirects anyway, so I have three suggestions if you need more than a `string`:
 
