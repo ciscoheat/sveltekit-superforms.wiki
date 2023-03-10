@@ -88,6 +88,8 @@ export const actions = {
 
 ## The `message` string property is a bit limiting, can I use an object instead?
 
+**Update:** In version 0.6.0+, this will be possible!
+
 Making message a generic type will complicate the API and its types, and won't work with redirects anyway, so I have three suggestions if you need more than a `string`:
 
 1. If you just want it to work with the `message` property, combine it with `$page.status` to determine whether there's an error or not.
