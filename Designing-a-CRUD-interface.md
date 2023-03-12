@@ -22,6 +22,8 @@ When it's installed and you have the code up and running, add this to `<head>` f
 <link rel="stylesheet" href="https://unpkg.com/sakura.css/css/sakura.css" />
 ```
 
+## Creating a test database
+
 To begin with, we need a data storage for testing. Refer to the [Zod schema reference](https://zod.dev/?id=primitives) for help with building a schema.
 
 **src/lib/users.ts**
@@ -205,4 +207,62 @@ if (!form.data.id) {
 }
 ```
 
-With this, we have 3 out of 4 letters of CRUD in about 100 lines of code!
+With this, we have 3 out of 4 letters of CRUD in about 150 lines of code, half of it html!
+
+To delete a user, we can make use of the html `button` element, which can have a name and a value that will be passed only if that specific button was used to post the form. Add this at the end of the form:
+
+**src/routes/+page.svelte**
+
+```svelte
+{#if !$empty}
+  <button
+    name="delete"
+    value="delete"
+    on:click={(e) => !confirm('Are you sure?') && e.preventDefault()}
+    class="danger">Delete user</button
+  >
+{/if}
+```
+
+In the form action, we now use the `FormData` from the request to check if the delete button was pressed. We can't use the schema since `delete` is not a part of it, but it's not a big change:
+
+**src/routes/+page.server.ts**
+
+```ts
+export const actions = {
+  default: async (event) => {
+    // Use the request instead of the event directly
+    const data = await event.request.formData();
+    const form = await superValidate(data, schema);
+
+    if (!form.valid) return fail(400, { form });
+
+    if (!form.data.id) {
+      // No change in here
+    } else {
+      const user = users.find((u) => u.id == form.data.id);
+      if (!user) throw error(404, 'User not found.');
+
+      const index = users.indexOf(user);
+
+      // Check if deleting
+      if (data.has('delete')) {
+        // DELETE user
+        users.splice(index, 1);
+        throw redirect(303, '?');
+      } else {
+        // UPDATE user
+        users[index] = { ...form.data, id: user.id };
+        form.message = 'User updated!';
+      }
+    }
+    return { form };
+  }
+};
+```
+
+Now we have all four CRUD operations! An issue however is that we have to redirect after deleting to avoid a 404, which prevents `form.message` to be used, since the validation data won't exist after redirecting. Redirecting with a message is a general problem, for example maybe we'd like to redirect to the newly created user after it's been created.
+
+Things *could* be solved client-side, but it takes some extra logic and won't work with SSR. Fortunately there is a solution, the sister library to `sveltekit-superforms` is called [sveltekit-flash-message](https://github.com/ciscoheat/sveltekit-flash-message) and makes this quite easy. Check it out!
+
+The last loose thread is to display a list of the users. 
