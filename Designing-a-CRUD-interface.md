@@ -1,4 +1,4 @@
-A suitable use case for this library is backend interfaces, which is commonly used as in the acronym **CRUD** (Create, Read, Update, Delete):
+A suitable use case for sveltekit-superforms is a backend interface, commonly used as in the acronym **CRUD** (Create, Read, Update, Delete):
 
 1. Display an empty form
 1. POST the form, validate the data
@@ -11,25 +11,41 @@ A suitable use case for this library is backend interfaces, which is commonly us
 1. ???
 1. ~~Profit!~~ `GOTO 1`
 
-This journey can be quite easy to take with `sveltekit-superforms`. Let's see how it works by starting over with the default route. The [Zod validation schema reference](https://zod.dev/?id=primitives) can be useful as well.
+These classic data management operations becomes surprisingly easy with sveltekit-superforms. Let's see how it works by starting from scratch in a new SvelteKit project. Follow the simple instructions at https://kit.svelte.dev/ to create a TypeScript skeleton project. 
 
-**src/routes/+page.server.ts**
+When it's installed and you have the code up and running, add this to `<head>` for a much nicer visual experience:
+
+**src/app.html**
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/normalize.css@8.0.1/normalize.css" />
+<link rel="stylesheet" href="https://unpkg.com/sakura.css/css/sakura.css" />
+```
+
+To begin with, we need a data storage for testing. Refer to the [Zod schema reference](https://zod.dev/?id=primitives) for help with building a schema.
+
+**src/lib/users.ts**
 
 ```ts
 import { z } from 'zod';
 
 // See https://zod.dev/?id=primitives for schema syntax
-const userSchema = z.object({
+export const userSchema = z.object({
   id: z.string().regex(/^\d+$/),
-  name: z.string(),
+  name: z.string().min(2),
   email: z.string().email()
 });
 
+type UserDB = z.infer<typeof userSchema>[];
+
+// Set a global variable to preserve DB when Vite reloads.
+const g = globalThis as unknown as { users: UserDB };
+
 // Let's worry about id collisions later
-const userId = () => String(Math.random()).slice(2);
+export const userId = () => String(Math.random()).slice(2);
 
 // A simple user "database"
-const users: z.infer<typeof userSchema>[] = [
+export const users: UserDB = (g.users = g.users || [
   {
     id: userId(),
     name: 'Important Customer',
@@ -40,33 +56,36 @@ const users: z.infer<typeof userSchema>[] = [
     name: 'Super Customer',
     email: 'super@example.com'
   }
-];
+]);
 ```
 
 This user database in the shape of an array will be perfect for testing our CRUD operations.
 
-Here we encounter a thing about validation schemas. The `userSchema` is for the database integrity, so an `id` must exist there. But we want to **Create** an entity, and must therefore allow id not to exist when creating users.
+When starting on the server page, we'll encounter a thing about validation schemas. The `userSchema` is for the database integrity, so an `id` must exist there. But we want to create an entity, and must therefore allow `id` not to exist when creating users.
 
 This is done by extending the `userSchema`:
 
 **src/routes/+page.server.ts**
 
 ```ts
-const crudSchema = userSchema.extend({
+import { superValidate } from '$lib/server';
+import { error, fail, redirect } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+
+import { users, userId, userSchema } from '$lib/users';
+
+const schema = userSchema.extend({
   id: userSchema.shape.id.optional()
 });
 ```
 
-Note that **Create** and **Update** can now use the same schema, so they should naturally share the same user interface. This is a fundamental idea in this library, so you can pass either `null/undefined` or an entity to `superValidate`, and it will generate default values if the value passed to it is empty:
+The advantage is that **Create** and **Update** can now use the same schema, which means that they can share the same user interface. This is a fundamental idea in sveltekit-superforms, so you can pass either `null/undefined` or an entity to `superValidate`, and it will generate default values if the value passed to it if empty.
+
+Let's add a load function to the page:
 
 **src/routes/+page.server.ts**
 
 ```ts
-import { setError, superValidate } from '$lib/server';
-import { z } from 'zod';
-import { error, fail, redirect } from '@sveltejs/kit';
-import type { Actions, PageServerLoad } from './$types';
-
 export const load = (async ({ url }) => {
   // READ user
   // For simplicity, use the id query parameter instead of a route.
@@ -75,12 +94,14 @@ export const load = (async ({ url }) => {
 
   if (id && !user) throw error(404, 'User not found.');
 
-  const form = await superValidate(user, crudSchema);
-  return { form };
+  const form = await superValidate(user, schema);
+  return { form, users };
 }) satisfies PageServerLoad;
 ```
 
-The page component is quite similar to the previous example.
+Some simple logic is used to find the user, and detect if a 404 should be displayed. Then we're returning both `form`, as usual, and `users`, so they can be displayed as a list. (Sometimes, CRUDL is used as an acronym, since listing is also quite fundamental to data management.)
+
+Now when we've loaded the data, let's display it, starting with the script part of the page component:
 
 **src/routes/+page.svelte**
 
@@ -92,23 +113,35 @@ The page component is quite similar to the previous example.
 
   export let data: PageData;
 
-  const { form, errors, enhance, delayed, message } = superForm(data.form);
+  const { 
+    form, errors, constraints, 
+    enhance, delayed, message, empty 
+  } = superForm(data.form);
 </script>
-
-<h1>sveltekit-superforms</h1>
 
 {#if $message}
   <h3 class:invalid={$page.status >= 400}>{$message}</h3>
 {/if}
 
-<h2>{data.form.empty ? 'Create' : 'Update'} user</h2>
+<h2>{$empty ? 'Create' : 'Update'} user</h2>
+```
 
+There are plenty of variables extracted from `superForm`, refer to the [API reference](https://github.com/ciscoheat/sveltekit-superforms/wiki/API-reference#superformform-options) to know more about them.
+
+Apart from getting the data ready to be displayed, we've prepared a status message, using `$page.status` to test for success or failure, and we're using the `$empty` store to display a "Create user" or "Update user" title. Now lets add the form itself:
+
+```svelte
 <form method="POST" use:enhance>
-  <input type="hidden" name="id" value={$form.id} />
+  <input type="hidden" name="id" bind:value={$form.id} />
 
   <label>
     Name<br />
-    <input name="name" data-invalid={$errors.name} bind:value={$form.name} />
+    <input 
+      name="name" 
+      data-invalid={!!$errors.name} 
+      bind:value={$form.name} 
+      {...$constraints.name}
+    />
     {#if $errors.name}<span class="invalid">{$errors.name}</span>{/if}
   </label>
 
@@ -116,14 +149,14 @@ The page component is quite similar to the previous example.
     E-mail<br />
     <input
       name="email"
-      data-invalid={$errors.email}
+      data-invalid={!!$errors.email}
       bind:value={$form.email}
+      {...$constraints.email}
     />
     {#if $errors.email}<span class="invalid">{$errors.email}</span>{/if}
   </label>
 
-  <button>Submit</button>
-  {#if $delayed}Working...{/if}
+  <button>Submit</button> {#if $delayed}Working...{/if}
 </form>
 
 <style>
@@ -133,9 +166,7 @@ The page component is quite similar to the previous example.
 </style>
 ```
 
-We have prepared to display a status message, utilising `$page.status` to test for success or failure. And we're using the `empty` property of the form to display a "Create" or "Update" title. We shouldn't use the `$empty` store returned from `superForm` here, since it will update even when validation fails, changing the text, so we're using the initial data from the page load.
-
-The form action looks similar to before, but will branch after validation is successful:
+With this, the form should be ready for creating a user. Let's add the form action for that:
 
 ```ts
 export const actions = {
@@ -162,7 +193,7 @@ if (!form.data.id) {
   const user = { ...form.data, id: userId() };
   users.push(user);
 
-  throw redirect(303, '?id=' + user.id);
+  form.message = 'User created!';
 } else {
   // UPDATE user
   const user = users.find((u) => u.id == form.data.id);
@@ -171,8 +202,7 @@ if (!form.data.id) {
   users[users.indexOf(user)] = { ...form.data, id: user.id };
 
   form.message = 'User updated!';
-  return { form };
 }
 ```
 
-With this, we have 3 out of 4 letters of CRUD in about 100 lines of code! The repository code has a more expanded version of this little demo.
+With this, we have 3 out of 4 letters of CRUD in about 100 lines of code!
