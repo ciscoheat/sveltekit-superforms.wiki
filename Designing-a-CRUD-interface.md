@@ -265,4 +265,41 @@ Now we have all four CRUD operations! An issue however is that we have to redire
 
 Things *could* be solved client-side, but it takes some extra logic and won't work with SSR. Fortunately there is a solution, the sister library to `sveltekit-superforms` is called [sveltekit-flash-message](https://github.com/ciscoheat/sveltekit-flash-message) and makes this quite easy. Check it out!
 
-The last loose thread is to display a list of the users. 
+The last loose thread is to display a list of the users. It'll be quite trivial, add this to the top of `+page.svelte`:
+
+**src/routes/+page.svelte**
+
+```svelte
+<h3>User list</h3>
+<div class="users">
+  {#each data.users as user}
+    <a href="?id={user.id}">{user.name}</a>
+  {/each}
+</div>
+```
+
+And some styling for it at the end:
+
+```css
+<style>
+  .invalid {
+    color: red;
+  }
+
+  .danger {
+    background-color: brown;
+  }
+
+  .users {
+    columns: 3 150px;
+  }
+
+  .users > * {
+    display: block;
+    white-space: nowrap;
+    overflow-x: hidden;
+  }
+</style>
+```
+
+That's it! Thank you for following along, if you have any questions, post in the [discussion forum](https://github.com/ciscoheat/sveltekit-superforms/discussions).
