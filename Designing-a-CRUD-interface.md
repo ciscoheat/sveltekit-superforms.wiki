@@ -11,9 +11,19 @@ A suitable use case for sveltekit-superforms is a backend interface, commonly us
 1. ???
 1. ~~Profit!~~ `GOTO 1`
 
-These classic data management operations becomes surprisingly easy with sveltekit-superforms. Let's see how it works by starting from scratch in a new SvelteKit project. Follow the simple instructions at https://kit.svelte.dev/ to create a TypeScript skeleton project. 
+These classic data management operations becomes surprisingly easy with sveltekit-superforms!
 
-When it's installed and you have the code up and running, add this to `<head>` for a much nicer visual experience:
+## Getting started
+
+To follow along, there are two ways:
+
+### 1. The easy way
+
+Open the [Stackblitz repo](https://stackblitz.com/edit/sveltekit-superforms-crud?file=src%2Froutes%2F%2Bpage.svelte,src%2Froutes%2F%2Bpage.server.ts) and you're up and running in the browser in 15 seconds!
+
+### 2. The slightly harder way
+
+Start from scratch in a new SvelteKit project, by following the simple instructions at https://kit.svelte.dev/ to create a TypeScript skeleton project. Then add this to `<head>` for a much nicer visual experience:
 
 **src/app.html**
 
@@ -24,7 +34,7 @@ When it's installed and you have the code up and running, add this to `<head>` f
 
 ## Creating a test database
 
-To begin with, we need a data storage for testing. Refer to the [Zod schema reference](https://zod.dev/?id=primitives) for help with building a schema.
+When you have the code up and running, we need a data storage for testing. Refer to the [Zod schema reference](https://zod.dev/?id=primitives) for help with building a schema.
 
 **src/lib/users.ts**
 
