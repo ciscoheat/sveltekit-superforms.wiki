@@ -1,6 +1,6 @@
 ## Are multiple forms on the same page supported?
 
-Multiple forms on the same page are possible by setting `options.id` for each form (one can have the default id, `undefined`). This prevents them from interfering with with each other, which can happen as they both all update the same `$page.status` and `$page.form`.
+Multiple forms on the same page are possible by setting `options.id` for each form (one can have the default id, `undefined`). This prevents them from interfering with with each other, which can happen as they all update the same `$page.status` and `$page.form`.
 
 ```ts
 export const actions = {
