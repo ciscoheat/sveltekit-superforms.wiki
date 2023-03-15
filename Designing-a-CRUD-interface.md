@@ -150,7 +150,7 @@ Apart from getting the data ready to be displayed, we've prepared a status messa
     Name<br />
     <input 
       name="name" 
-      data-invalid={!!$errors.name} 
+      data-invalid={$errors.name} 
       bind:value={$form.name} 
       {...$constraints.name}
     />
@@ -161,7 +161,7 @@ Apart from getting the data ready to be displayed, we've prepared a status messa
     E-mail<br />
     <input
       name="email"
-      data-invalid={!!$errors.email}
+      data-invalid={$errors.email}
       bind:value={$form.email}
       {...$constraints.email}
     />
