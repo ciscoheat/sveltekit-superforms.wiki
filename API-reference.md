@@ -225,6 +225,8 @@ type FormOptions<T extends AnyZodObject> = {
 };
 ```
 
+### superForm return type
+
 ```ts
 type EnhancedForm<T extends AnyZodObject> = {
   form: Writable<Validation<T>['data']>;
