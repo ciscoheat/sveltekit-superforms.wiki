@@ -312,8 +312,27 @@ import SuperDebug from 'sveltekit-superforms/client/SuperDebug.svelte';
 <SuperDebug
   data={any}
   display?={true}
+  label?={""}
+  promise?={false}
   status?={true}
   stringTruncate?={120}
   ref?={HTMLPreElement}
 />
 ```
+
+### SuperDebug props
+
+|Prop |Type |Default value | Description|
+| --- | --- | --- | --- |
+|**data**|any|`undefined`|Data to be displayed by SuperDebug|
+|**display**|Boolean|`true`|Whether to show or hide SuperDebug|
+|**label**|String|`""`|Add useful label to SuperDebug, useful when using multiple instances of SuperDebug in a page|
+|**promise**|Boolean|`false`|When true, SuperDebug uses svelte's await block to load the data. Data is assumed to be async but can also load non-async data using await block!|
+|**status**|Boolean|`true`|Whether to show or hide status code.|
+|**stringTruncate**|Number|`120`|Truncate long string in output.|
+|**ref**|HTMLPreElement|`undefined`|Binds pre tag to ref.|
+
+### SuperDebug usage
+Please see the `+page.svelte` file in `src/routes/super-debug` on common usage of SuperDebug.
+
+https://github.com/ciscoheat/sveltekit-superforms/tree/main/src/routes/super-debug
