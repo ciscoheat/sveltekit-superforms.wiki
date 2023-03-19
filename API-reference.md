@@ -8,6 +8,9 @@ T extends AnyZodObject
 
 // S refers to the underlying type of the schema, the actual data structure.
 S = z.infer<T>
+
+// Nested represents a structure where the values in S are replaced with the second parameter.
+Nested<S, string[] | undefined> // Errors for each field in S
 ```
 
 ```ts
@@ -25,17 +28,15 @@ export type InputConstraints = Partial<{
 
 ```ts
 // The return value from superValidate
-export type Validation<T> = {
+export type Validation<T, M = any> = {
   valid: boolean;
   data: S;
-  errors: Partial<
-    Record<keyof S, string[] | undefined>
-  >;
+  errors: Nested<S, string[] | undefined>;
   empty: boolean;
-  message: string | null;
-  constraints: Partial<
-    Record<keyof S, InputConstraints>
-  >
+  constraints: Nested<S, InputConstraints | undefined>;
+  message?: M;
+  id?: string;
+  meta?: { types: Record<keyof S, string> }
 };
 ```
 
@@ -53,7 +54,7 @@ import {
 ## **superValidate(data, schema, options?)**
 
 ```ts
-superValidate(
+superValidate<T extends AnyZodObject, M = any>(
   data:
     | RequestEvent
     | Request
@@ -61,20 +62,13 @@ superValidate(
     | Partial<S>
     | null
     | undefined,
-  schema: T,
+  schema: T | ZodEffects<T>, // refine/superRefine/transform
   options?: {
-    // See noErrors() reference
-    noErrors = false; 
-    // See wiki entry for default entity values
-    implicitDefaults = true;
-    // Add metadata to the validation entity:
-    includeMeta = false;
-    // Checks if partial entities contains all required values (not checked for FormData)
-    checkMissingEntityFields = true;
-    // Form id, for multiple forms support:
-    id?: string
+    noErrors = false;    // Remove errors from output (but keeps valid status)
+    includeMeta = false; // Add metadata to the validation entity:
+    id?: string          // Form id, for multiple forms support:
   }
-): Promise<Validation<T>>
+): Promise<Validation<T, M>>
 ```
 
 If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a validation result with a default entity for the schema is returned, in this shape:
@@ -85,10 +79,9 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
   errors: {};
   data: S; // See further down for default entity values.
   empty: true;
-  message: null;
-  constraints: Partial<
-    Record<keyof S, InputConstraints>
-  >
+  message: undefined;
+  constraints: Nested<S, InputConstraints>;
+  meta?: { types: Record<keyof S, string> }
 }
 ```
 
@@ -97,8 +90,8 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
 ```ts
 setError(
   form: Validation<T>,
-  field: keyof S,
-  error: string | string[] | null,
+  field: keyof S | [keyof S, ...(string | number)[]],
+  error: string | string[],
   options?: { overwrite = false, status = 400 }
 ) : ActionFailure<{form: Validation<T>}>
 ```
