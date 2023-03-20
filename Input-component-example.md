@@ -1,6 +1,23 @@
+**src/routes/+page.svelte**
+
+```svelte
+<script lang="ts">
+  const { fields, enhance, delayed } = superForm(data.form);
+</script>
+
+<form method="POST" use:enhance>
+  <Input label="Name" field={fields.name} />
+  <Input label="E-mail" field={fields.email} />
+
+  <div>
+    <button>Submit</button> {#if $delayed}Working...{/if}
+  </div>
+</form>
+```
+
 **Input.svelte**
 
-```ts
+```svelte
 <script lang="ts">
   import type { FormField } from '$lib';
 
