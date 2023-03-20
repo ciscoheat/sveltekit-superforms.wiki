@@ -231,11 +231,11 @@ FormOptions<T extends AnyZodObject, M> = Partial<{
 
 ```ts
 EnhancedForm<T extends AnyZodObject, M = any> = {
-  form: Writable<Validation<T, M>['data']>;
-  errors: Writable<Validation<T, M>['errors']>;
-  constraints: Writable<Validation<T, M>['constraints']>;
-  message: Writable<Validation<T, M>['message']>;
-  meta: Readable<Validation<T, M>['meta']>;
+  form: Writable<S>;
+  errors: Writable<Nested<S, string[] | undefined>>;
+  constraints: Writable<Nested<S, InputConstraints | undefined>>;
+  message: Writable<M>;
+  meta: Readable<{ types: Record<keyof S, string> | undefined }>;
 
   valid: Readable<boolean>;
   empty: Readable<boolean>;
@@ -243,15 +243,28 @@ EnhancedForm<T extends AnyZodObject, M = any> = {
   delayed: Readable<boolean>;
   timeout: Readable<boolean>;
 
-  fields: FormFields<T>;
+  fields: Record<keyof S, FormField<T>>;
   firstError: Readable<{ path: string[]; message: string } | null>;
   allErrors: Readable<{ path: string[]; message: string }[]>;
 
-  tainted: Readable<TaintedFields<T> | undefined>;
+  tainted: Readable<Nested<S, true | undefined> | undefined>;
 
-  enhance: (el: HTMLFormElement) => ReturnType<typeof formEnhance>;
+  enhance: (el: HTMLFormElement) => ReturnType<typeof $app/forms/enhance>;
   update: FormUpdate;
   reset: (options?: { keepMessage: boolean }) => void;
+};
+
+FormUpdate = (
+  result: Exclude<ActionResult, { type: 'error' }>,
+  untaint?: boolean
+) => Promise<void>;
+
+FormField<S, Prop extends keyof S> = {
+  readonly name: Prop;
+  value: Writable<S[Prop]>;
+  errors?: Writable<ValidationErrors<S[Prop]>>;
+  constraints?: Writable<InputConstraints<S[Prop]>>;
+  readonly type?: string;
 };
 ```
 
