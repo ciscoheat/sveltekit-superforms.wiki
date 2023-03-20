@@ -157,95 +157,101 @@ import {
 ## **superForm(form, options?)**
 
 ```ts
-superForm(
-  form: Validation<T> | null | undefined,
-  options?: FormOptions<T>
-) : EnhancedForm<T>
+superForm<T, M = any>(
+  form: Validation<T, M> | null | undefined,
+  options?: FormOptions<T, M>
+) : EnhancedForm<T, M>
 ```
 
 ```ts
-type FormOptions<T extends AnyZodObject> = {
-  applyAction?: boolean;
-  autoFocusOnError?: boolean | 'detect';
-  clearOnSubmit?: 'errors' | 'message' | 'errors-and-message' | 'none';
-  dataType?: 'form' | 'formdata' | 'json';
-  defaultValidator?: 'clear' | 'keep';
-  delayMs?: number;
-  errorSelector?: string;
-  invalidateAll?: boolean;
-  multipleSubmits?: 'prevent' | 'allow' | 'abort';
-  resetForm?: boolean;
-  scrollToError?: 'auto' | 'smooth' | 'off';
-  stickyNavbar?: string;
-  taintedMessage?: string | null | false;
-  timeoutMs?: number;
-  validators?: Validators<T>;
-
-  onSubmit?: (...params: Parameters<SubmitFunction>) => unknown | void;
-
-  async onResult?: (event: {
+FormOptions<T extends AnyZodObject, M> = Partial<{
+  id: string;
+  applyAction: boolean;
+  invalidateAll: boolean;
+  resetForm: boolean;
+  scrollToError: 'auto' | 'smooth' | 'off';
+  autoFocusOnError: boolean | 'detect';
+  errorSelector: string;
+  stickyNavbar: string;
+  taintedMessage: string | false | null;
+  onSubmit: (
+    ...params: Parameters<SubmitFunction>
+  ) => MaybePromise<unknown | void>;
+  onResult: (event: {
     result: ActionResult;
-    update: async (
-      result: ActionResult<'success' | 'failure'>,
-      untaint?: boolean
-    );
     formEl: HTMLFormElement;
     cancel: () => void;
-  })
-
-  async onUpdate?: (event: {
-    form: Validation<T>;
+  }) => MaybePromise<unknown | void>;
+  onUpdate: (event: {
+    form: Validation<T, M>;
     cancel: () => void;
-  })
-
-  async onUpdated?: (event: {
-    form: Validation<T>;
-  })
-
-  async onError?:
-    | async (
-        result: ActionResult<'error'>,
-        message: Writable<string | null>
-      )
-    | 'set-message'
+  }) => MaybePromise<unknown | void>;
+  onUpdated: (event: {
+    form: Validation<T, M>;
+  }) => MaybePromise<unknown | void>;
+  onError:
     | 'apply'
-    | string;
-
-  flashMessage?: {
-    module: (import * as module from 'sveltekit-flash-message/client'),
-    onError?: (errorResult: ActionResult<'error'>) => App.PageData['flash']
+    | ((event: {
+        result: {
+          type: 'error';
+          status?: number;
+          error: App.Error;
+        };
+        message: Writable<Validation<T, M>['message']>;
+      }) => MaybePromise<unknown | void>);
+  dataType: 'form' | 'json';
+  validators: Validators<T> | T;
+  defaultValidator: 'keep' | 'clear';
+  clearOnSubmit: 'errors' | 'message' | 'errors-and-message' | 'none';
+  delayMs: number;
+  timeoutMs: number;
+  multipleSubmits: 'prevent' | 'allow' | 'abort';
+  flashMessage: {
+    module: {
+      getFlash(page: Readable<Page>): Writable<App.PageData['flash']>;
+      updateFlash(
+        page: Readable<Page>,
+        update?: () => Promise<void>
+      ): Promise<void>;
+    };
+    onError?: (event: {
+      result: {
+        type: 'error';
+        status?: number;
+        error: App.Error;
+      };
+      message: Writable<App.PageData['flash']>;
+    }) => MaybePromise<unknown | void>;
+    cookiePath?: string;
   };
-};
+}>;
 ```
 
 ### superForm return type
 
 ```ts
-type EnhancedForm<T extends AnyZodObject> = {
-  form: Writable<Validation<T>['data']>;
-  errors: Writable<Validation<T>['errors']>;
-  constraints: Writable<Validation<T>['constraints']>;
-  message: Writable<string | null>;
+EnhancedForm<T extends AnyZodObject, M = any> = {
+  form: Writable<Validation<T, M>['data']>;
+  errors: Writable<Validation<T, M>['errors']>;
+  constraints: Writable<Validation<T, M>['constraints']>;
+  message: Writable<Validation<T, M>['message']>;
+  meta: Readable<Validation<T, M>['meta']>;
 
-  valid: Readable<boolean>
+  valid: Readable<boolean>;
   empty: Readable<boolean>;
   submitting: Readable<boolean>;
   delayed: Readable<boolean>;
   timeout: Readable<boolean>;
 
-  fields: Readable<FormField<T>[]>;
-  firstError: Readable<{ key: string; value: string } | null>;
-  allErrors: Readable<{ key: string; value: string }[]>;
+  fields: FormFields<T>;
+  firstError: Readable<{ path: string[]; message: string } | null>;
+  allErrors: Readable<{ path: string[]; message: string }[]>;
 
-  tainted: Readable<boolean>;
+  tainted: Readable<TaintedFields<T> | undefined>;
 
   enhance: (el: HTMLFormElement) => ReturnType<typeof formEnhance>;
-  reset: () => void;
-
-  async update: (
-    result: ActionResult<'success' | 'failure' | 'redirect'>,
-    untaint?: boolean
-  )
+  update: FormUpdate;
+  reset: (options?: { keepMessage: boolean }) => void;
 };
 ```
 
