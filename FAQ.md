@@ -98,7 +98,7 @@ Making message a generic type will complicate the API and its types, and won't w
 
 ## What does `options.applyAction` do?
 
-When applyAction is false, you need to handle page updates yourself for that form, as described in SvelteKit's [use:enhance docs](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-use-enhance).
+When applyAction is false, the form won't update `$page.data` and `$page.status`, so you need to handle page updates yourself for that form, as described in SvelteKit's [use:enhance docs](https://kit.svelte.dev/docs/form-actions#progressive-enhancement-use-enhance).
 
 Note that `options.invalidateAll` is `true` as default, so if you want to make a form completely self-contained, neither touching `$page` nor running any `load` functions on `success`, set it to `false` as well.
 
