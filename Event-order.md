@@ -36,4 +36,4 @@ onError: (({ result, message }) => void) | 'apply'
 
 `onError` allows you to act on `ActionResult` errors. You can use the `message` store parameter to set an error value.
 
-By setting onError to `apply`, the default `applyAction` behaviour will be used, effectively rendering the nearest `+error` boundary.
+By setting onError to `apply`, the default `applyAction` behaviour will be used, effectively rendering the nearest `+error` boundary (and wiping out the form, so be careful).
