@@ -34,6 +34,6 @@ If you just want the default behaviour and act on the validation success or its 
 onError: (({ result, message }) => void) | 'apply'
 ```
 
-`onError` allows you to act on `ActionResult` errors. You can use the `message` store parameter to set an error value.
+`onError` allows you to act on `ActionResult` errors. You can use the `message` store parameter to set it to the error value here.
 
 By setting onError to `apply`, the default `applyAction` behaviour will be used, effectively rendering the nearest `+error` boundary (and wiping out the form, so be careful).
