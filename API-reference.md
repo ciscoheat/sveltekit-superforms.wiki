@@ -3,19 +3,33 @@
 Throughout the reference, the following types are represented:
 
 ```ts
-// T represents the validation schema z.object({ ... })
+/** 
+ * T represents a validation schema. 
+ *
+ * z.object({ 
+ *   name: z.string().min(2)
+ * })
+ */
 T extends AnyZodObject
 
-// S refers to the underlying type of the schema, the actual data structure.
+/**
+ * S refers to the underlying type of the schema, the actual data structure.
+ *
+ * { name: string }
+ */
 S = z.infer<T>
 
-// Nested represents a structure where the values in S are replaced with the second parameter.
+/**
+ * Nested represents a structure where the values in S are replaced with the second parameter.
+ *
+ * { name: string[] | undefined }
+ */
 Nested<S, string[] | undefined> // Errors for each field in S
 ```
 
 ```ts
 // HTML input constraints returned from superValidate
-export type InputConstraints = Partial<{
+InputConstraints = Partial<{
   pattern: string;
   min: number | string;
   max: number | string;
@@ -28,7 +42,7 @@ export type InputConstraints = Partial<{
 
 ```ts
 // The return value from superValidate
-export type Validation<T, M = any> = {
+Validation<T, M = any> = {
   valid: boolean;
   data: S;
   errors: Nested<S, string[] | undefined>;
@@ -36,7 +50,7 @@ export type Validation<T, M = any> = {
   constraints: Nested<S, InputConstraints | undefined>;
   message?: M;
   id?: string;
-  meta?: { types: Record<keyof S, string> }
+  meta?: { types: Nested<S, string> }
 };
 ```
 
