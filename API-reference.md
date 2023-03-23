@@ -277,7 +277,10 @@ EnhancedForm<T extends AnyZodObject, M = any> = {
 
   tainted: Readable<Nested<S, true | undefined> | undefined>;
 
-  enhance: (el: HTMLFormElement) => ReturnType<typeof $app/forms/enhance>;
+  enhance: (el: HTMLFormElement, { 
+    onSubmit, onResult, onError, onUpdate, onUpdated 
+  }) => ReturnType<typeof $app/forms/enhance>;
+
   update: FormUpdate;
   reset: (options?: { keepMessage: boolean }) => void;
 
