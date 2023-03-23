@@ -28,7 +28,9 @@ Nested<S, string[] | undefined> // Errors for each field in S
 ```
 
 ```ts
-// HTML input constraints returned from superValidate
+/**
+ * HTML input constraints returned from superValidate
+ */
 InputConstraints = Partial<{
   pattern: string;
   min: number | string;
@@ -41,7 +43,9 @@ InputConstraints = Partial<{
 ```
 
 ```ts
-// The return value from superValidate
+/**
+ * The return value from superValidate
+ */
 Validation<T, M = any> = {
   valid: boolean;
   data: S;
@@ -78,14 +82,16 @@ superValidate<T extends AnyZodObject, M = any>(
     | undefined,
   schema: T | ZodEffects<T>, // refine/superRefine/transform
   options?: {
-    noErrors = false;    // Remove errors from output (but keeps valid status)
-    includeMeta = false; // Add metadata to the validation entity:
-    id?: string          // Form id, for multiple forms support:
+    noErrors = false;    // Remove errors from output (but preserves valid status)
+    includeMeta = false; // Add metadata to the validation entity
+    id?: string          // Form id, for multiple forms support
   }
 ): Promise<Validation<T, M>>
 ```
 
-If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a validation result with a default entity for the schema is returned, in this shape:
+(See [the FAQ entry](https://github.com/ciscoheat/sveltekit-superforms/wiki/FAQ#are-multiple-forms-on-the-same-page-supported) for information about multiple forms support.)
+
+If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a validation with a default entity for the schema is returned, in this shape:
 
 ```js
 {
@@ -93,8 +99,9 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
   errors: {};
   data: S; // See further down for default entity values.
   empty: true;
-  message: undefined;
   constraints: Nested<S, InputConstraints>;
+  id?: undefined;
+  message?: undefined;
   meta?: { types: Record<keyof S, string> }
 }
 ```
@@ -110,7 +117,7 @@ setError(
 ) : ActionFailure<{form: Validation<T>}>
 ```
 
-If you want to set an error on the form outside validation, use `setError`. It returns a `fail(status, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` option to remove all previously set errors for the field, and `status` to set a different status than the default `400`.
+If you want to set an error on the form after validation, use `setError`. It returns a `fail(status, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` option to remove all previously set errors for the field, and `status` to set a different status than the default `400`.
 
 ## **noErrors(form)**
 
@@ -182,12 +189,24 @@ FormOptions<T extends AnyZodObject, M> = Partial<{
   id: string;
   applyAction: boolean;
   invalidateAll: boolean;
+
   resetForm: boolean;
   scrollToError: 'auto' | 'smooth' | 'off';
   autoFocusOnError: boolean | 'detect';
   errorSelector: string;
+  selectErrorText: boolean;
   stickyNavbar: string;
+
   taintedMessage: string | false | null;
+  dataType: 'form' | 'json';
+  validators: Validators<T> | T;
+  defaultValidator: 'keep' | 'clear';
+  clearOnSubmit: 'errors' | 'message' | 'errors-and-message' | 'none';
+
+  delayMs: number;
+  timeoutMs: number;
+  multipleSubmits: 'prevent' | 'allow' | 'abort';
+
   onSubmit: (
     ...params: Parameters<SubmitFunction>
   ) => MaybePromise<unknown | void>;
@@ -213,13 +232,7 @@ FormOptions<T extends AnyZodObject, M> = Partial<{
         };
         message: Writable<Validation<T, M>['message']>;
       }) => MaybePromise<unknown | void>);
-  dataType: 'form' | 'json';
-  validators: Validators<T> | T;
-  defaultValidator: 'keep' | 'clear';
-  clearOnSubmit: 'errors' | 'message' | 'errors-and-message' | 'none';
-  delayMs: number;
-  timeoutMs: number;
-  multipleSubmits: 'prevent' | 'allow' | 'abort';
+
   flashMessage: {
     module: {
       getFlash(page: Readable<Page>): Writable<App.PageData['flash']>;
@@ -246,6 +259,7 @@ FormOptions<T extends AnyZodObject, M> = Partial<{
 ```ts
 EnhancedForm<T extends AnyZodObject, M = any> = {
   form: Writable<S>;
+  formId: Writable<string | undefined>;
   errors: Writable<Nested<S, string[] | undefined>>;
   constraints: Writable<Nested<S, InputConstraints | undefined>>;
   message: Writable<M>;
@@ -266,6 +280,9 @@ EnhancedForm<T extends AnyZodObject, M = any> = {
   enhance: (el: HTMLFormElement) => ReturnType<typeof $app/forms/enhance>;
   update: FormUpdate;
   reset: (options?: { keepMessage: boolean }) => void;
+
+  capture: () => SuperFormSnapshot<T, M>;
+  restore: (snapshot: SuperFormSnapshot<T, M>) => void;
 };
 
 FormUpdate = (
