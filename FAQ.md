@@ -13,7 +13,7 @@ export const actions = {
 
 Please note that this is a **server-to-client** communication, so posting to a form action or endpoint won't make the server automatically aware that a specific form was sent! In the example above, the update will be applied to `login-form` on the client, no matter who posted to it. 
 
-If you want to communicate to the server which form id was sent, it could be as simple as using different form actions, or in a more dynamic fashion, using a hidden form field or a GET variable, to set the `id` used when calling `superValidate`. You could also set it afterwards, before returning it to the client, it doesn't matter.
+If you want to communicate to the server which form id was sent, it could be as simple as using [named form actions](https://kit.svelte.dev/docs/form-actions#named-actions), or in a more dynamic fashion, using a hidden form field or a GET variable, to set the `id` used when calling `superValidate`. You could also set it afterwards, before returning it to the client, it doesn't matter.
 
 On the client, if you don't send any data to the form initially, you can set the `id` directly in the first argument to `superForm`:
 
