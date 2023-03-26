@@ -88,13 +88,9 @@ export const actions = {
 
 ## The `message` string property is a bit limiting, can I use an object instead?
 
-**Update: In version 0.6.0+, this will be possible!**
+**In version 0.6.0+, this is now possible!**
 
-Making message a generic type will complicate the API and its types, and won't work with redirects anyway, so I have three suggestions if you need more than a `string`:
-
-1. If you just want it to work with the `message` property, combine it with `$page.status` to determine whether there's an error or not.
-2. Use [sveltekit-flash-message](https://github.com/ciscoheat/sveltekit-flash-message#readme) for a complete solution that works with redirects. It can be directly integrated into superforms, [documented here](https://github.com/ciscoheat/sveltekit-superforms#sveltekit-flash-message-support).
-3. Add an optional `message` field to the schema, then set its value before returning from the form action.
+Note that redirects will cause the message to be lost. [sveltekit-flash-message](https://github.com/ciscoheat/sveltekit-flash-message#readme) For a complete solution that works with redirects. It can be directly integrated into superforms, [documented here](https://github.com/ciscoheat/sveltekit-superforms#sveltekit-flash-message-support).
 
 ## What does `options.applyAction` do?
 
