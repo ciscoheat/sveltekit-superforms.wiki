@@ -316,10 +316,6 @@ Creates a proxy store for a boolean form field. Changes in either the proxy stor
 
 ## dateProxy(form, fieldName, { format: 'date-local' | 'datetime-local' | 'time-local' | 'iso' = 'iso' )
 
-Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to format the string value differently, based on the input type for example.
-
-### Proxy example
-
 Given the following schema:
 
 ```ts
@@ -328,7 +324,7 @@ const schema = z.object({
 })
 ```
 
-A proxy can be used like this:
+A date proxy can be used like this:
 
 ```svelte
 <script lang="ts">
