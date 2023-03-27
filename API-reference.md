@@ -98,7 +98,7 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
 {
   valid: false;
   errors: {};
-  data: S; // See further down for default entity values.
+  data: S;
   empty: true;
   constraints: Nested<S, InputConstraints>;
   id?: undefined;
@@ -106,6 +106,8 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
   meta?: { types: Record<keyof S, string> }
 }
 ```
+
+See [this FAQ entry](https://github.com/ciscoheat/sveltekit-superforms/wiki/Default-entity-values) for a list of default entity values.
 
 ## **setError(form, field, error, options?)**
 
