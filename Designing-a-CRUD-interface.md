@@ -1,4 +1,4 @@
-An excellent use case for `sveltekit-superforms` is a backend interface, commonly used as in the acronym **CRUD** (Create, Read, Update, Delete):
+An excellent use case for sveltekit-superforms is a backend interface, commonly used as in the acronym **CRUD** (Create, Read, Update, Delete):
 
 1. Display an empty form
 1. POST the form, validate the data
@@ -262,10 +262,9 @@ export const actions = {
       } else {
         // UPDATE user
         users[index] = { ...form.data, id: user.id };
-        form.message = 'User updated!';
+        return message(form, 'User updated!');
       }
     }
-    return { form };
   }
 };
 ```
