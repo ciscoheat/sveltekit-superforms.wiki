@@ -139,7 +139,7 @@ import { message, superValidate } from 'sveltekit-superforms/server';
 
 export const actions = {
   default: async (event) => {
-    const form = await superValidate(event, schema);
+    const form = await superValidate<typeof schema, string>(event, schema);
 
     if (!form.valid) {
       // Will return fail(400, { form }) since form isn't valid
