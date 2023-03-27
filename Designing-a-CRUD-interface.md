@@ -310,4 +310,4 @@ And some styling for it at the end:
 </style>
 ```
 
-That's it! Thank you for following along, if you have any questions, post in the [discussion forum](https://github.com/ciscoheat/sveltekit-superforms/discussions).
+That's it! Thank you for following along, if you have any questions, post in the [discussion forum](https://github.com/ciscoheat/sveltekit-superforms/discussions) or ask on [the Discord server](https://discord.gg/AptebvVuhB).
