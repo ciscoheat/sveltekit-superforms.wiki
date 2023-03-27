@@ -64,6 +64,7 @@ Validation<T, M = any> = {
 import {
   superValidate,
   setError,
+  message,
   noErrors,
   actionResult
 } from 'sveltekit-superforms/server';
@@ -110,7 +111,7 @@ If `data` is determined to be empty (`null`, `undefined` or no `FormData`), a va
 
 ```ts
 setError(
-  form: Validation<T>,
+  form: Validation<T, M>,
   field: keyof S | [keyof S, ...(string | number)[]],
   error: string | string[],
   options?: { overwrite = false, status = 400 }
@@ -119,12 +120,49 @@ setError(
 
 If you want to set an error on the form after validation, use `setError`. It returns a `fail(status, { form })` so it can be returned immediately, or more errors can be added by calling it multiple times before returning. Use the `overwrite` option to remove all previously set errors for the field, and `status` to set a different status than the default `400`.
 
+## **message(form, message, options?)**
+
+```ts
+message(
+  form: Validation<T, M>,
+  message: M,
+  options?: { status? : number }
+) : { form: Validation<T, M> } | ActionFailure<{form: Validation<T, M>}>
+```
+
+`message` is a convenience method for setting `form.message`, best explained by an example:
+
+```ts
+import { message, superValidate } from 'sveltekit-superforms/server';
+
+export const actions = {
+  default: async (event) => {
+    const form = await superValidate(event, schema);
+
+    if (!form.valid) {
+      // Will return fail(400, { form }) since form isn't valid
+      return message(form, 'Invalid form');
+    }
+
+    if (form.data.email.includes('spam')) {
+      // Will also return fail, since status is >= 400
+      return message(form, 'No spam please', { 
+        status: 403 
+      });
+    }
+
+    // Returns { form }
+    return message(form, 'Valid form!');
+  }
+};
+```
+
 ## **noErrors(form)**
 
 If you want to return a form with no validation errors. Only the `errors` property will be modified, so `valid` still indicates the validation status. Can be useful for load functions where the entity is invalid, but as an initial state no errors should be displayed on the form.
 
 ```ts
-noErrors(form: Validation<T>) : Validation<T>
+noErrors(form: Validation<T, M>) : Validation<T, M>
 ```
 
 ## **actionResult(type, data?, status?)**
