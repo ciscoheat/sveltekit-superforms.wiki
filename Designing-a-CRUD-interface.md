@@ -1,4 +1,4 @@
-A suitable use case for sveltekit-superforms is a backend interface, commonly used as in the acronym **CRUD** (Create, Read, Update, Delete):
+An excellent use case for `sveltekit-superforms` is a backend interface, commonly used as in the acronym **CRUD** (Create, Read, Update, Delete):
 
 1. Display an empty form
 1. POST the form, validate the data
@@ -11,7 +11,7 @@ A suitable use case for sveltekit-superforms is a backend interface, commonly us
 1. ???
 1. ~~Profit!~~ `GOTO 1`
 
-These classic data management operations becomes surprisingly easy with sveltekit-superforms!
+Because you can send the data model directly to the `superValidate` function and thereby use it in a form, it becomes quite easy to implement the above steps.
 
 ## Getting started
 
@@ -80,7 +80,7 @@ This is done by extending the `userSchema`:
 **src/routes/+page.server.ts**
 
 ```ts
-import { superValidate } from '$lib/server';
+import { superValidate, message } from 'sveltekit-superforms/server';
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -121,7 +121,7 @@ Now when we've loaded the data, let's display it, starting with the script part 
 <script lang="ts">
   import type { PageData } from './$types';
   import { page } from '$app/stores';
-  import { superForm } from '$lib/client';
+  import { superForm } from 'sveltekit-superforms/client';
 
   export let data: PageData;
 
@@ -205,15 +205,14 @@ if (!form.data.id) {
   const user = { ...form.data, id: userId() };
   users.push(user);
 
-  form.message = 'User created!';
+  return message(form, 'User created!');
 } else {
   // UPDATE user
   const user = users.find((u) => u.id == form.data.id);
   if (!user) throw error(404, 'User not found.');
 
   users[users.indexOf(user)] = { ...form.data, id: user.id };
-
-  form.message = 'User updated!';
+  return message(form, 'User updated!');
 }
 ```
 
