@@ -19,7 +19,7 @@
 
 ```svelte
 <script lang="ts">
-  import type { FormField } from '$lib';
+  import type { FormField } from 'sveltekit-superforms';
 
   type T = $$Generic<AnyZodObject>;
   type P = $$Generic<keyof z.infer<T>>;
