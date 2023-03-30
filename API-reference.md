@@ -373,7 +373,7 @@ A date proxy can be used like this:
 
   export let data: PageData;
 
-  const form = superForm(data.form)
+  const { form } = superForm(data.form)
   const date = dateProxy(form, 'date', { format: 'date-local' ))
 </script>
 
