@@ -1,5 +1,5 @@
-`sveltekit-superforms` helps you validate and display SvelteKit forms with ease.
+**Superforms** is a SvelteKit library that helps you with server-side validation and client-side display of forms.
 
-Until the website is completed, the main documentation and introduction is in the [README](https://github.com/ciscoheat/sveltekit-superforms/blob/main/README.md).
+The website is completed and the Wiki has moved over there. Check it out!
 
-For more information, take a look at the navigation menu on the side for content.
+https://superforms.vercel.app/
