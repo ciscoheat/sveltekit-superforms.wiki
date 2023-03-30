@@ -354,7 +354,7 @@ Creates a proxy store for a numeric form field. Changes in either the proxy stor
 
 Creates a proxy store for a boolean form field. Changes in either the proxy store or the form field will reflect in the other. The option can be used to change what string value represents `true`.
 
-## dateProxy(form, fieldName, { format: 'date-local' | 'datetime-local' | 'time-local' | 'iso' = 'iso' )
+## dateProxy(form, fieldName, { format: 'date-local' | 'datetime-local' | 'time-local' | 'iso' = 'iso' })
 
 Given the following schema:
 
