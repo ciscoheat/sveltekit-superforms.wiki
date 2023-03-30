@@ -1,1 +1,0 @@
-See the [Upcoming announcements](https://github.com/ciscoheat/sveltekit-superforms/discussions/categories/announcements) in discussions for knowing what's next!
